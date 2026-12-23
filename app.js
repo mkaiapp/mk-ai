@@ -23,3 +23,5 @@ $('#endBtn').onclick=()=>{stream&&stream.getTracks().forEach(t=>t.stop());$('#ca
 $('#muteBtn').onclick=()=>{stream&&stream.getAudioTracks().forEach(t=>t.enabled=!t.enabled)};
 $('#camBtn').onclick=()=>startCall(true);
 $('#photo').onchange=e=>{let f=e.target.files[0];if(!f)return;let img=document.createElement('img');img.src=URL.createObjectURL(f);img.className='sent';$('#msgs').append(img);add('Picture sent. I see it, MK.','ai')};
+
+$('#agentForm').onsubmit=e=>{e.preventDefault();let v=$('#agentInput').value.trim();if(!v)return;let d=document.createElement('div');d.className='me';d.textContent=v;$('#agentMsgs').append(d);let a=document.createElement('div');a.className='ai';a.textContent='Agent job saved: '+v;$('#agentMsgs').append(a);$('#agentInput').value=''};
