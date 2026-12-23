@@ -2,7 +2,8 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 function show(v){$$('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+v));$('#side').classList.remove('open')}
 $$('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));
 $('#menuBtn').onclick=()=>$('#side').classList.toggle('open');
-function add(t,c){let d=document.createElement('div');d.className=c;d.textContent=t;$('#msgs').append(d);scrollTo(0,1e9)}
+function speak(t){try{let u=new SpeechSynthesisUtterance(t);u.rate=1;u.pitch=0.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function add(t,c){if(c==='ai')speak(t);let d=document.createElement('div');d.className=c;d.textContent=t;$('#msgs').append(d);scrollTo(0,1e9)}
 $('#form').onsubmit=e=>{e.preventDefault();let v=$('#input').value.trim();if(!v)return;add(v,'me');$('#input').value='';add(reply(v),'ai')};
 function reply(v){v=v.toLowerCase();if(v.includes('/agent'))return'Agent ready. Tell me the job.';if(v.includes('open'))return'Okay. PC must be paired first for real PC apps.';if(v.includes('school')){show('school');return'What class? What assignment?'}return'Got it, MK. I saved that here. Full AI answers work in MK AI inside Muse.'}
 let rec;$('#hold').onpointerdown=()=>{$('#status').textContent='Listening…';let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){add('Voice not supported in this browser. Type instead.','ai');return}rec=new R();rec.onresult=e=>{let t=e.results[0][0].transcript;add(t,'me');add(reply(t),'ai')};rec.start()};
@@ -17,7 +18,7 @@ $('#installBtn').onclick=install;
 if('serviceWorker'in navigator)navigator.serviceWorker.register('service-worker.js');
 
 let stream;
-async function startCall(video){$('#callScreen').classList.add('open');$('#callStatus').textContent=video?'Video call':'Voice call';try{stream=await navigator.mediaDevices.getUserMedia({video:video,audio:true});$('#cam').srcObject=stream;$('#cam').style.display=video?'block':'none'}catch(e){$('#callStatus').textContent='Camera/mic blocked. Allow permission.'}}
+async function startCall(video){$('#callScreen').classList.add('open');$('#callStatus').textContent=video?'Video call':'Voice call';speak('Hi MK, I am MK AI. I can hear you.');try{stream=await navigator.mediaDevices.getUserMedia({video:video,audio:true});$('#cam').srcObject=stream;$('#cam').style.display=video?'block':'none'}catch(e){$('#callStatus').textContent='Camera/mic blocked. Allow permission.'}}
 $('#callBtn').onclick=()=>startCall(false);$('#videoBtn').onclick=()=>startCall(true);
 $('#endBtn').onclick=()=>{stream&&stream.getTracks().forEach(t=>t.stop());$('#callScreen').classList.remove('open')};
 $('#muteBtn').onclick=()=>{stream&&stream.getAudioTracks().forEach(t=>t.enabled=!t.enabled)};
