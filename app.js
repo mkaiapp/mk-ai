@@ -32,3 +32,18 @@ function openSchool(u,t){speak(t);window.open(u,'_blank')}
 function pcSay(t){document.querySelector('#pcStatus').textContent=t;speak(t)}
 
 document.querySelectorAll('#view-powers li').forEach(li=>{li.style.cursor='pointer';li.onclick=()=>{let t=li.textContent;speak(t+' is on.');if(/school/i.test(t))show('school');else if(/agent/i.test(t))show('agent');else if(/build/i.test(t))show('build');else if(/pc/i.test(t))show('pc');else show('chat')}});
+
+// v7 persistent memory + backend chat + voice choice + agent tasks
+let history=JSON.parse(localStorage.getItem('mkHistory')||'[]');
+function saveHist(){localStorage.setItem('mkHistory',JSON.stringify(history.slice(-50)));renderMem()}
+function renderMem(){let e=document.querySelector('#memList');if(e)e.innerHTML=history.slice(-8).map(m=>'<div class="item">'+m.role+': '+m.content.slice(0,90)+'</div>').join('')||'No memory yet'}
+function clearMemory(){history=[];saveHist();speak('Memory deleted.')}
+function saveBackend(){localStorage.setItem('mkBackend',document.querySelector('#backendUrl').value.trim());document.querySelector('#backendStatus').textContent='Saved. Real AI will use this backend.';speak('Backend saved.')}
+let bu=document.querySelector('#backendUrl');if(bu)bu.value=localStorage.getItem('mkBackend')||'';
+async function aiReply(v){history.push({role:'user',content:v});let url=localStorage.getItem('mkBackend');let out;
+ if(url){try{let r=await fetch(url.replace(/\/$/,'')+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history})});let d=await r.json();out=d.reply||d.error||reply(v)}catch(e){out='Backend not reachable. Check backend URL.'}}
+ else out=reply(v);
+ history.push({role:'assistant',content:out});saveHist();return out}
+// override form to async backend
+document.querySelector('#form').onsubmit=async e=>{e.preventDefault();let v=document.querySelector('#input').value.trim();if(!v)return;add(v,'me');document.querySelector('#input').value='';add(await aiReply(v),'ai')};
+function loadVoices(){let s=document.querySelector('#voiceSel');if(!s)return;let vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));s.innerHTML=vs.map((v,i)=>'<option value="'+i+'">'+v.name+'</option>').join('');s.onchange=()=>{localStorage.setItem('mkVoice',vs[s.value].name);speak('Voice changed. Hi MK, I am MK AI.')}}speechSynthesis.onvoiceschanged=loadVoices;loadVoices();renderMem();
