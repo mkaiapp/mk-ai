@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 function show(v){$$('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+v));$('#side').classList.remove('open')}
 $$('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));
 $('#menuBtn').onclick=()=>$('#side').classList.toggle('open');
-function speak(t){try{let u=new SpeechSynthesisUtterance(t);u.rate=1;u.pitch=0.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function speak(t){try{speechSynthesis.resume();let u=new SpeechSynthesisUtterance(t);u.lang='en-CA';u.rate=1;u.pitch=0.9;let vs=speechSynthesis.getVoices();u.voice=vs.find(v=>/en[-_]CA/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}addEventListener('pointerdown',()=>{try{speechSynthesis.resume();speechSynthesis.getVoices()}catch(e){}},{once:true});
 function add(t,c){if(c==='ai')speak(t);let d=document.createElement('div');d.className=c;d.textContent=t;$('#msgs').append(d);scrollTo(0,1e9)}
 $('#form').onsubmit=e=>{e.preventDefault();let v=$('#input').value.trim();if(!v)return;add(v,'me');$('#input').value='';add(reply(v),'ai')};
 function reply(v){let q=v.toLowerCase().trim();if(/^(hi|hello|hey)/.test(q))return'Hi MK. I am MK AI. How can I help you?';if(q.includes('how are you'))return'I am good, MK. How are you?';if(q.includes('your name'))return'My name is MK AI. I am your own AI.';if(q.includes('/agent'))return'Agent ready. Tell me the job.';if(q.includes('open'))return'Okay. PC must be paired first for real PC apps.';if(q.includes('school')){show('school');return'What class? What assignment?'}if(q.includes('thank'))return'You are welcome, MK.';if(q.includes('bye'))return'Bye MK. Talk soon.';return'I hear you, MK. You said: '+v+'. Tell me what you want me to do.'}
@@ -14,7 +14,7 @@ $('#saveAssign').onclick=()=>{let li=document.createElement('li');li.textContent
 $('#assignList').innerHTML=localStorage.getItem('assign')||'';
 let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
 async function install(){if(deferred){deferred.prompt();await deferred.userChoice}else show('install')}
-$('#installBtn').onclick=install;
+
 if('serviceWorker'in navigator)navigator.serviceWorker.register('service-worker.js');
 
 let stream;
@@ -26,4 +26,4 @@ $('#muteBtn').onclick=()=>{stream&&stream.getAudioTracks().forEach(t=>t.enabled=
 $('#camBtn').onclick=()=>startCall(true);
 $('#photo').onchange=e=>{let f=e.target.files[0];if(!f)return;let img=document.createElement('img');img.src=URL.createObjectURL(f);img.className='sent';$('#msgs').append(img);add('Picture sent. I see it, MK.','ai')};
 
-$('#agentForm').onsubmit=e=>{e.preventDefault();let v=$('#agentInput').value.trim();if(!v)return;let d=document.createElement('div');d.className='me';d.textContent=v;$('#agentMsgs').append(d);let a=document.createElement('div');a.className='ai';a.textContent='Agent job saved: '+v;$('#agentMsgs').append(a);$('#agentInput').value=''};
+$('#agentForm').onsubmit=e=>{e.preventDefault();let v=$('#agentInput').value.trim();if(!v)return;let d=document.createElement('div');d.className='me';d.textContent=v;$('#agentMsgs').append(d);let a=document.createElement('div');a.className='ai';a.textContent='Agent job saved: '+v;speak(a.textContent);$('#agentMsgs').append(a);$('#agentInput').value=''};
