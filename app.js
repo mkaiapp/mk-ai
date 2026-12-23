@@ -52,3 +52,10 @@ document.querySelector('#soundBtn').onclick=()=>{let q=document.querySelector('#
 // video call: force camera preview on
 let oldStart=startCall;startCall=async function(video){await oldStart(video);if(video){let c=document.querySelector('#cam');c.style.display='block';c.muted=true;try{await c.play()}catch(e){}document.querySelector('#callStatus').textContent='Video call - camera on'}};
 document.querySelector('#videoBtn').onclick=()=>startCall(true);document.querySelector('#callBtn').onclick=()=>startCall(false);
+
+// v9 agent center progress
+let jobs=JSON.parse(localStorage.getItem('mkJobs')||'[]');
+function renderJobs(){let e=document.querySelector('#agentMsgs');if(!e)return;e.innerHTML='<div class="ai">Agent Center. Tell me a job.</div>'+jobs.map((x,i)=>'<div class="item"><span>'+x.text+'<br><small>'+x.status+'</small></span><button onclick="doneJob('+i+')">Done</button></div>').join('')}
+function doneJob(i){jobs[i].status='Done';localStorage.setItem('mkJobs',JSON.stringify(jobs));renderJobs();speak('Job done.')}
+document.querySelector('#agentForm').onsubmit=e=>{e.preventDefault();let v=document.querySelector('#agentInput').value.trim();if(!v)return;jobs.unshift({text:v,status:'Working - saved in Agent Center'});localStorage.setItem('mkJobs',JSON.stringify(jobs));document.querySelector('#agentInput').value='';renderJobs();speak('Agent job started. I saved it in Agent Center.')};
+renderJobs();
