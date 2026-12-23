@@ -5,7 +5,7 @@ $('#menuBtn').onclick=()=>$('#side').classList.toggle('open');
 function speak(t){try{let u=new SpeechSynthesisUtterance(t);u.rate=1;u.pitch=0.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function add(t,c){if(c==='ai')speak(t);let d=document.createElement('div');d.className=c;d.textContent=t;$('#msgs').append(d);scrollTo(0,1e9)}
 $('#form').onsubmit=e=>{e.preventDefault();let v=$('#input').value.trim();if(!v)return;add(v,'me');$('#input').value='';add(reply(v),'ai')};
-function reply(v){v=v.toLowerCase();if(v.includes('/agent'))return'Agent ready. Tell me the job.';if(v.includes('open'))return'Okay. PC must be paired first for real PC apps.';if(v.includes('school')){show('school');return'What class? What assignment?'}return'Got it, MK. I saved that here. Full AI answers work in MK AI inside Muse.'}
+function reply(v){v=v.toLowerCase();if(v.includes('/agent'))return'Agent ready. Tell me the job.';if(v.includes('open'))return'Okay. PC must be paired first for real PC apps.';if(v.includes('school')){show('school');return'What class? What assignment?'}return'Got it, MK. I saved that here. I am MK AI, your own AI.'}
 let rec;$('#hold').onpointerdown=()=>{$('#status').textContent='Listening…';let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){add('Voice not supported in this browser. Type instead.','ai');return}rec=new R();rec.onresult=e=>{let t=e.results[0][0].transcript;add(t,'me');add(reply(t),'ai')};rec.start()};
 $('#hold').onpointerup=()=>{$('#status').textContent='Ready';rec&&rec.stop()};
 const catalog=[['Gaming chair',200],['Desk',250],['Monitor',350],['Keyboard',80],['Mouse',60],['Headset',100],['Mic + boom',120],['Webcam',80],['Controller',80],['XXL mousepad',30],['LED strips',40],['Hexagon panels',80],['Shelf',50],['PC',2300],['Accessories pack',150]];
@@ -18,9 +18,10 @@ $('#installBtn').onclick=install;
 if('serviceWorker'in navigator)navigator.serviceWorker.register('service-worker.js');
 
 let stream;
-async function startCall(video){$('#callScreen').classList.add('open');$('#callStatus').textContent=video?'Video call':'Voice call';speak('Hi MK, I am MK AI. I can hear you.');try{stream=await navigator.mediaDevices.getUserMedia({video:video,audio:true});$('#cam').srcObject=stream;$('#cam').style.display=video?'block':'none'}catch(e){$('#callStatus').textContent='Camera/mic blocked. Allow permission.'}}
+let callRec,calling=false;function listenCall(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R||!calling)return;callRec=new R();callRec.lang='en-CA';callRec.onresult=e=>{let t=e.results[0][0].transcript;$('#callStatus').textContent='You: '+t;speak(reply(t))};callRec.onend=()=>{if(calling)setTimeout(listenCall,600)};try{callRec.start()}catch(e){}}
+async function startCall(video){calling=true;$('#callScreen').classList.add('open');$('#callStatus').textContent=video?'Video call':'Voice call';speak('Hi MK, I am MK AI. I can hear you. Say hello.');setTimeout(listenCall,1800);try{stream=await navigator.mediaDevices.getUserMedia({video:video,audio:true});$('#cam').srcObject=stream;$('#cam').style.display=video?'block':'none'}catch(e){$('#callStatus').textContent='Camera/mic blocked. Allow permission.'}}
 $('#callBtn').onclick=()=>startCall(false);$('#videoBtn').onclick=()=>startCall(true);
-$('#endBtn').onclick=()=>{stream&&stream.getTracks().forEach(t=>t.stop());$('#callScreen').classList.remove('open')};
+$('#endBtn').onclick=()=>{calling=false;try{callRec&&callRec.stop()}catch(e){}speechSynthesis.cancel();stream&&stream.getTracks().forEach(t=>t.stop());$('#callScreen').classList.remove('open')};
 $('#muteBtn').onclick=()=>{stream&&stream.getAudioTracks().forEach(t=>t.enabled=!t.enabled)};
 $('#camBtn').onclick=()=>startCall(true);
 $('#photo').onchange=e=>{let f=e.target.files[0];if(!f)return;let img=document.createElement('img');img.src=URL.createObjectURL(f);img.className='sent';$('#msgs').append(img);add('Picture sent. I see it, MK.','ai')};
