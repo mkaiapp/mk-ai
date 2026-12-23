@@ -15,3 +15,11 @@ let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();defer
 async function install(){if(deferred){deferred.prompt();await deferred.userChoice}else show('install')}
 $('#installBtn').onclick=install;
 if('serviceWorker'in navigator)navigator.serviceWorker.register('service-worker.js');
+
+let stream;
+async function startCall(video){$('#callScreen').classList.add('open');$('#callStatus').textContent=video?'Video call':'Voice call';try{stream=await navigator.mediaDevices.getUserMedia({video:video,audio:true});$('#cam').srcObject=stream;$('#cam').style.display=video?'block':'none'}catch(e){$('#callStatus').textContent='Camera/mic blocked. Allow permission.'}}
+$('#callBtn').onclick=()=>startCall(false);$('#videoBtn').onclick=()=>startCall(true);
+$('#endBtn').onclick=()=>{stream&&stream.getTracks().forEach(t=>t.stop());$('#callScreen').classList.remove('open')};
+$('#muteBtn').onclick=()=>{stream&&stream.getAudioTracks().forEach(t=>t.enabled=!t.enabled)};
+$('#camBtn').onclick=()=>startCall(true);
+$('#photo').onchange=e=>{let f=e.target.files[0];if(!f)return;let img=document.createElement('img');img.src=URL.createObjectURL(f);img.className='sent';$('#msgs').append(img);add('Picture sent. I see it, MK.','ai')};
