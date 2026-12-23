@@ -1,0 +1,17 @@
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function show(v){$$('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+v));$('#side').classList.remove('open')}
+$$('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));
+$('#menuBtn').onclick=()=>$('#side').classList.toggle('open');
+function add(t,c){let d=document.createElement('div');d.className=c;d.textContent=t;$('#msgs').append(d);scrollTo(0,1e9)}
+$('#form').onsubmit=e=>{e.preventDefault();let v=$('#input').value.trim();if(!v)return;add(v,'me');$('#input').value='';add(reply(v),'ai')};
+function reply(v){v=v.toLowerCase();if(v.includes('/agent'))return'Agent ready. Tell me the job.';if(v.includes('open'))return'Okay. PC must be paired first for real PC apps.';if(v.includes('school')){show('school');return'What class? What assignment?'}return'Got it, MK. I saved that here. Full AI answers work in MK AI inside Muse.'}
+let rec;$('#hold').onpointerdown=()=>{$('#status').textContent='Listening…';let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){add('Voice not supported in this browser. Type instead.','ai');return}rec=new R();rec.onresult=e=>{let t=e.results[0][0].transcript;add(t,'me');add(reply(t),'ai')};rec.start()};
+$('#hold').onpointerup=()=>{$('#status').textContent='Ready';rec&&rec.stop()};
+const catalog=[['Gaming chair',200],['Desk',250],['Monitor',350],['Keyboard',80],['Mouse',60],['Headset',100],['Mic + boom',120],['Webcam',80],['Controller',80],['XXL mousepad',30],['LED strips',40],['Hexagon panels',80],['Shelf',50],['PC',2300],['Accessories pack',150]];
+let total=0;catalog.forEach(([n,p])=>{let d=document.createElement('div');d.className='item';d.innerHTML=`<span>${n} — ${p} dollars</span>`;let b=document.createElement('button');b.textContent='Add';b.onclick=()=>{total+=p;$('#total').textContent=total};d.append(b);$('#items').append(d)});
+$('#saveAssign').onclick=()=>{let li=document.createElement('li');li.textContent=$('#cls').value+': '+$('#assign').value;$('#assignList').append(li);localStorage.setItem('assign',$('#assignList').innerHTML)};
+$('#assignList').innerHTML=localStorage.getItem('assign')||'';
+let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
+async function install(){if(deferred){deferred.prompt();await deferred.userChoice}else show('install')}
+$('#installBtn').onclick=install;
+if('serviceWorker'in navigator)navigator.serviceWorker.register('service-worker.js');
