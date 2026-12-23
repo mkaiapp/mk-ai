@@ -8,7 +8,7 @@ $('#form').onsubmit=e=>{e.preventDefault();let v=$('#input').value.trim();if(!v)
 function reply(v){let q=v.toLowerCase().trim();if(/^(hi|hello|hey)/.test(q))return'Hi MK. I am MK AI. How can I help you?';if(q.includes('how are you'))return'I am good, MK. How are you?';if(q.includes('your name'))return'My name is MK AI. I am your own AI.';if(q.includes('/agent'))return'Agent ready. Tell me the job.';if(q.includes('open'))return'Okay. PC must be paired first for real PC apps.';if(q.includes('school')){show('school');return'What class? What assignment?'}if(q.includes('thank'))return'You are welcome, MK.';if(q.includes('bye'))return'Bye MK. Talk soon.';return'I hear you, MK. You said: '+v+'. Tell me what you want me to do.'}
 let rec;$('#hold').onpointerdown=()=>{$('#status').textContent='Listening…';let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){add('Voice not supported in this browser. Type instead.','ai');return}rec=new R();rec.onresult=e=>{let t=e.results[0][0].transcript;add(t,'me');add(reply(t),'ai')};rec.start()};
 $('#hold').onpointerup=()=>{$('#status').textContent='Ready';rec&&rec.stop()};
-const catalog=[['Gaming chair',200],['Desk',250],['Monitor',350],['Keyboard',80],['Mouse',60],['Headset',100],['Mic + boom',120],['Webcam',80],['Controller',80],['XXL mousepad',30],['LED strips',40],['Hexagon panels',80],['Shelf',50],['PC',2300],['Accessories pack',150]];
+const catalog=[['Gaming chair',200],['Desk',250],['Monitor',350],['Keyboard',80],['Mouse',60],['Headset',100],['Mic + boom',120],['Webcam',80],['Controller',80],['XXL mousepad',30],['LED strips',40],['Hexagon panels',80],['Shelf',50],['PC',2300],['Accessories pack',150],['Gaming PC high end',2300],['Second monitor',300],['Monitor arm',60],['RGB fans',80],['White case',180],['2TB SSD',180],['32GB RAM',140],['L desk',300],['Hexagon LED',90],['Wall shelf',60],['Plant decor',30],['Cable kit',25]];
 let total=0;catalog.forEach(([n,p])=>{let d=document.createElement('div');d.className='item';d.innerHTML=`<span>${n} — ${p} dollars</span>`;let b=document.createElement('button');b.textContent='Add';b.onclick=()=>{total+=p;$('#total').textContent=total};d.append(b);$('#items').append(d)});
 $('#saveAssign').onclick=()=>{let li=document.createElement('li');li.textContent=$('#cls').value+': '+$('#assign').value;$('#assignList').append(li);localStorage.setItem('assign',$('#assignList').innerHTML)};
 $('#assignList').innerHTML=localStorage.getItem('assign')||'';
@@ -27,3 +27,8 @@ $('#camBtn').onclick=()=>startCall(true);
 $('#photo').onchange=e=>{let f=e.target.files[0];if(!f)return;let img=document.createElement('img');img.src=URL.createObjectURL(f);img.className='sent';$('#msgs').append(img);add('Picture sent. I see it, MK.','ai')};
 
 $('#agentForm').onsubmit=e=>{e.preventDefault();let v=$('#agentInput').value.trim();if(!v)return;let d=document.createElement('div');d.className='me';d.textContent=v;$('#agentMsgs').append(d);let a=document.createElement('div');a.className='ai';a.textContent='Agent job saved: '+v;speak(a.textContent);$('#agentMsgs').append(a);$('#agentInput').value=''};
+
+function openSchool(u,t){speak(t);window.open(u,'_blank')}
+function pcSay(t){document.querySelector('#pcStatus').textContent=t;speak(t)}
+
+document.querySelectorAll('#view-powers li').forEach(li=>{li.style.cursor='pointer';li.onclick=()=>{let t=li.textContent;speak(t+' is on.');if(/school/i.test(t))show('school');else if(/agent/i.test(t))show('agent');else if(/build/i.test(t))show('build');else if(/pc/i.test(t))show('pc');else show('chat')}});
